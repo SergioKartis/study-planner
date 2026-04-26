@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Planner</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121a2b;
+      --card-soft: #172033;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --primary: #3b82f6;
+      --border: #253049;
+      --danger: #ef4444;
+      --palette-1: #1f3a5f;
+      --palette-2: #1f4f45;
+      --palette-3: #3b2f69;
+      --palette-4: #544015;
+      --palette-5: #5a2335;
+      --palette-6: #4a2559;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      width: 100%;
+      max-width: none;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 1.8rem;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.2rem;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .topbar {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: end;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .premium-btn {
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      color: #111827;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 8px 14px;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .toggle-btn {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .toggle-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .steps {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .steps strong {
+      color: var(--text);
+    }
+
+    .screen {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 0.8fr auto;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .row-header {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 0.8fr auto;
+      gap: 10px;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .row button {
+      white-space: nowrap;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input,
+    select,
+    button,
+    textarea {
+      font: inherit;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card-soft);
+      color: var(--text);
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    button.ghost {
+      background: #1c2a44;
+      color: #c7d2fe;
+    }
+
+    button.danger {
+      background: #3f1b25;
+      color: #fecdd3;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .help {
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+
+    .summary {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .schedule-stats {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      margin-bottom: 12px;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card-soft);
+      padding: 10px;
+    }
+
+    .stat .k {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .stat .v {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .days {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .day-group {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0f1728;
+    }
+
+    .day-group summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      background: #10192c;
+    }
+
+    .day-group summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .day {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--card-soft);
+    }
+
+    .day-head {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      background: #10192c;
+      font-size: 0.92rem;
+    }
+
+    .cards {
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    }
+
+    .card {
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      min-height: 96px;
+      display: grid;
+      gap: 4px;
+      align-content: start;
+    }
+
+    .day-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lock-btn {
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #1f2937;
+      color: #e5e7eb;
+    }
+
+    .lock-btn.locked {
+      background: #4c1d95;
+      color: #ede9fe;
+    }
+
+    .card .subject {
+      font-weight: 700;
+    }
+
+    .card .topic {
+      font-size: 0.92rem;
+      color: #dbeafe;
+    }
+
+    .card .meta {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+
+    .bottom-summary {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card-soft);
+      overflow: hidden;
+    }
+
+    .bottom-summary h3 {
+      margin: 0;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      border-bottom: 1px solid var(--border);
+      background: #10192c;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 460px;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 0.88rem;
+    }
+
+    .summary-table th {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .summary-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .subject-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      padding: 2px 8px;
+      margin: 2px 6px 2px 0;
+      white-space: nowrap;
+      font-size: 0.82rem;
+    }
+
+    .jump-bottom {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1;
+      background: #1c2a44;
+      color: #dbeafe;
+    }
+
+    .paywall-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 16px;
+    }
+
+    .paywall-overlay.active {
+      display: flex;
+    }
+
+    .paywall-card {
+      width: min(520px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .paywall-card h3 {
+      margin: 0 0 8px;
+    }
+
+    .paywall-price {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin: 8px 0 12px;
+    }
+
+    .empty-setup {
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .confidence-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .confidence-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: var(--card-soft);
+    }
+
+    .confidence-row .subject {
+      font-weight: 600;
+    }
+
+    .error {
+      color: var(--danger);
+      margin-top: 10px;
+      min-height: 1.2em;
+    }
+
+    .loading {
+      color: #1e40af;
+      margin-top: 8px;
+      min-height: 1.2em;
+    }
+
+    footer {
+      margin-top: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .subject-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      margin-right: 6px;
+      vertical-align: middle;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    body.layout-mobile .app {
+      max-width: 430px;
+      padding: 12px;
+    }
+
+    body.layout-mobile .row {
+      grid-template-columns: 1fr;
+    }
+
+    body.layout-mobile .row-header {
+      display: none;
+    }
+
+    body.layout-mobile .cards {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        padding: 12px;
+      }
+
+      .row {
+        grid-template-columns: 1fr;
+      }
+
+      .row-header {
+        display: none;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <button type="button" class="premium-btn" id="premiumBtnTop">Premium - $3</button>
+      <div>
+        <h1>Study Planner</h1>
+        <p>Generate a full plan up to your final exam and adapt it from confidence check-ins.</p>
+      </div>
+      <div class="view-toggle" aria-label="Layout mode toggle">
+        <button type="button" class="toggle-btn active" id="desktopViewBtn">Desktop</button>
+        <button type="button" class="toggle-btn" id="mobileViewBtn">Mobile</button>
+      </div>
+      <div class="steps" id="stepLabel"></div>
+    </div>
+
+    <section id="setupScreen" class="screen active">
+      <h2>Setup</h2>
+      <p class="help">Add your subjects, exam dates, and daily available study hours.</p>
+      <div class="field">
+        <label for="dailyHours">Daily study hours</label>
+        <input id="dailyHours" type="number" min="1" max="16" step="0.5" placeholder="e.g. 4" />
+      </div>
+      <div class="field">
+        <label for="breakMinutes">Break duration between sessions (minutes)</label>
+        <input id="breakMinutes" type="number" min="0" max="60" step="5" value="15" />
+      </div>
+
+      <div class="row-header" aria-hidden="true">
+        <div>Subject</div>
+        <div>Date of writing</div>
+        <div>Confidence level</div>
+        <div></div>
+      </div>
+      <div class="empty-setup" id="emptySetupHint">
+        No subjects yet. Add one manually or load an example starter set.
+        <div class="actions" style="justify-content:center;">
+          <button type="button" class="ghost" id="exampleSubjectsBtn">Load example subjects</button>
+        </div>
+      </div>
+      <div id="subjectsContainer"></div>
+      <button type="button" class="ghost" id="addSubjectBtn">+ Add subject</button>
+
+      <div class="actions">
+        <button id="generateBtn" type="button">Generate full schedule</button>
+        <button class="ghost" id="downloadJsonBtn" type="button">Download JSON</button>
+        <button class="ghost" id="importJsonBtn" type="button">Import JSON</button>
+        <input id="importJsonInput" type="file" accept="application/json" style="display:none;" />
+      </div>
+      <div class="loading" id="setupLoading"></div>
+      <div class="error" id="setupError"></div>
+    </section>
+
+    <section id="scheduleScreen" class="screen">
+      <h2>Schedule</h2>
+      <div class="summary" id="weekSummary"></div>
+      <div class="schedule-stats" id="scheduleStats"></div>
+      <div class="days" id="daysContainer"></div>
+      <div class="actions">
+        <button class="ghost" id="openSummaryBtn" type="button">View summary table ↓</button>
+        <button class="ghost" id="toCheckinBtn" type="button">Go to check-in</button>
+        <button class="ghost" id="backToSetupBtn" type="button">Edit setup</button>
+      </div>
+    </section>
+
+    <section id="summaryScreen" class="screen">
+      <h2>Summary Table</h2>
+      <div class="bottom-summary">
+        <h3>Date + Subject Summary</h3>
+        <div class="table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Day</th>
+                <th>Subjects</th>
+                <th>Sessions</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="ghost" id="backFromSummaryBtn" type="button">Back to schedule</button>
+      </div>
+    </section>
+
+    <section id="checkinScreen" class="screen">
+      <h2>Check-in</h2>
+      <p class="help">Rate confidence (1 low - 10 high) and update your study conditions so the next plan adapts meaningfully.</p>
+      <div class="confidence-grid" id="confidenceContainer"></div>
+      <div class="field">
+        <label for="completionInput">How much of today's plan did you complete? (%)</label>
+        <input id="completionInput" type="number" min="0" max="100" step="5" value="70" />
+      </div>
+      <div class="field">
+        <label for="energyInput">Energy level today (1-5)</label>
+        <select id="energyInput">
+          <option value="1">1 - Very low</option>
+          <option value="2">2 - Low</option>
+          <option value="3" selected>3 - Medium</option>
+          <option value="4">4 - Good</option>
+          <option value="5">5 - Excellent</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="extraHoursInput">Available study hours/day for next plan</label>
+        <input id="extraHoursInput" type="number" min="0.5" max="16" step="0.5" placeholder="Leave empty to use setup hours" />
+      </div>
+      <div class="field">
+        <label for="focusSubjectInput">Subject to focus more this cycle (optional)</label>
+        <select id="focusSubjectInput">
+          <option value="">No extra focus</option>
+        </select>
+      </div>
+      <p class="help" id="checkinInsight"></p>
+      <div class="actions">
+        <button id="regenerateBtn" type="button">Regenerate adaptive plan</button>
+        <button class="ghost" id="backToScheduleBtn" type="button">Back to schedule</button>
+      </div>
+      <div class="loading" id="checkinLoading"></div>
+      <div class="error" id="checkinError"></div>
+    </section>
+
+    <footer>
+      Study plan is generated locally in your browser.
+    </footer>
+  </div>
+
+  <div class="paywall-overlay" id="paywallOverlay" aria-hidden="true">
+    <div class="paywall-card">
+      <h3>Unlock Premium</h3>
+      <p>Premium gives you access to the full Summary Table view.</p>
+      <div class="paywall-price">$3 one-time</div>
+      <div class="actions">
+        <button type="button" id="payNowBtn">Pay now</button>
+        <button type="button" class="ghost" id="closePaywallBtn">Not now</button>
+      </div>
+      <p class="help" id="paywallMessage"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE = {
+        subjects: "studyPlanner.subjects",
+        confidence: "studyPlanner.confidence",
+        dailyHours: "studyPlanner.dailyHours",
+        breakMinutes: "studyPlanner.breakMinutes",
+        schedule: "studyPlanner.schedule",
+        premiumUnlocked: "studyPlanner.premiumUnlocked",
+        checkin: "studyPlanner.checkin",
+        lockedDays: "studyPlanner.lockedDays"
+      };
+
+      const PALETTE = [
+        "var(--palette-1)",
+        "var(--palette-2)",
+        "var(--palette-3)",
+        "var(--palette-4)",
+        "var(--palette-5)",
+        "var(--palette-6)"
+      ];
+
+      const state = {
+        currentScreen: "setup",
+        subjects: [],
+        dailyHours: "",
+        breakMinutes: 15,
+        confidence: {},
+        schedule: null,
+        premiumUnlocked: false,
+        lockedDays: {},
+        checkin: {
+          completion: 70,
+          energy: 3,
+          hoursOverride: "",
+          focusSubject: ""
+        }
+      };
+
+      const setupScreen = document.getElementById("setupScreen");
+      const scheduleScreen = document.getElementById("scheduleScreen");
+      const summaryScreen = document.getElementById("summaryScreen");
+      const checkinScreen = document.getElementById("checkinScreen");
+      const stepLabel = document.getElementById("stepLabel");
+      const premiumBtnTop = document.getElementById("premiumBtnTop");
+      const paywallOverlay = document.getElementById("paywallOverlay");
+      const payNowBtn = document.getElementById("payNowBtn");
+      const closePaywallBtn = document.getElementById("closePaywallBtn");
+      const paywallMessage = document.getElementById("paywallMessage");
+      const paywallPrice = document.querySelector(".paywall-price");
+
+      const subjectsContainer = document.getElementById("subjectsContainer");
+      const addSubjectBtn = document.getElementById("addSubjectBtn");
+      const exampleSubjectsBtn = document.getElementById("exampleSubjectsBtn");
+      const generateBtn = document.getElementById("generateBtn");
+      const downloadJsonBtn = document.getElementById("downloadJsonBtn");
+      const importJsonBtn = document.getElementById("importJsonBtn");
+      const importJsonInput = document.getElementById("importJsonInput");
+      const emptySetupHint = document.getElementById("emptySetupHint");
+      const dailyHoursInput = document.getElementById("dailyHours");
+      const breakMinutesInput = document.getElementById("breakMinutes");
+      const setupError = document.getElementById("setupError");
+      const setupLoading = document.getElementById("setupLoading");
+
+      const weekSummary = document.getElementById("weekSummary");
+      const scheduleStats = document.getElementById("scheduleStats");
+      const daysContainer = document.getElementById("daysContainer");
+      const summaryTableBody = document.getElementById("summaryTableBody");
+      const openSummaryBtn = document.getElementById("openSummaryBtn");
+      const backFromSummaryBtn = document.getElementById("backFromSummaryBtn");
+      const toCheckinBtn = document.getElementById("toCheckinBtn");
+      const backToSetupBtn = document.getElementById("backToSetupBtn");
+      const desktopViewBtn = document.getElementById("desktopViewBtn");
+      const mobileViewBtn = document.getElementById("mobileViewBtn");
+
+      const confidenceContainer = document.getElementById("confidenceContainer");
+      const regenerateBtn = document.getElementById("regenerateBtn");
+      const backToScheduleBtn = document.getElementById("backToScheduleBtn");
+      const checkinError = document.getElementById("checkinError");
+      const checkinLoading = document.getElementById("checkinLoading");
+      const completionInput = document.getElementById("completionInput");
+      const energyInput = document.getElementById("energyInput");
+      const extraHoursInput = document.getElementById("extraHoursInput");
+      const focusSubjectInput = document.getElementById("focusSubjectInput");
+      const checkinInsight = document.getElementById("checkinInsight");
+
+      function showScreen(name) {
+        state.currentScreen = name;
+        setupScreen.classList.toggle("active", name === "setup");
+        scheduleScreen.classList.toggle("active", name === "schedule");
+        summaryScreen.classList.toggle("active", name === "summary");
+        checkinScreen.classList.toggle("active", name === "checkin");
+        stepLabel.innerHTML = [
+          name === "setup" ? "<strong>Setup</strong>" : "Setup",
+          name === "schedule" ? "<strong>Schedule</strong>" : "Schedule",
+          name === "summary" ? "<strong>Summary</strong>" : "Summary",
+          name === "checkin" ? "<strong>Check-in</strong>" : "Check-in"
+        ].join(" → ");
+      }
+
+      function updatePremiumUi() {
+        if (state.premiumUnlocked) {
+          premiumBtnTop.textContent = "Premium active";
+          premiumBtnTop.disabled = true;
+        } else {
+          premiumBtnTop.textContent = "Premium - " + getPremiumPriceText();
+          premiumBtnTop.disabled = false;
+        }
+      }
+
+      function getRegionFromLocale(locale) {
+        const parts = String(locale || "").split("-");
+        return parts.length > 1 ? parts[parts.length - 1].toUpperCase() : "US";
+      }
+
+      function getCurrencyFromRegion(region) {
+        const map = {
+          US: "USD", GB: "GBP", IN: "INR", PK: "PKR", BD: "BDT", EU: "EUR", DE: "EUR", FR: "EUR", ES: "EUR",
+          IT: "EUR", NL: "EUR", PT: "EUR", IE: "EUR", AE: "AED", SA: "SAR", QA: "QAR", KW: "KWD", BH: "BHD",
+          JP: "JPY", KR: "KRW", CN: "CNY", HK: "HKD", SG: "SGD", MY: "MYR", TH: "THB", ID: "IDR", PH: "PHP",
+          AU: "AUD", NZ: "NZD", CA: "CAD", MX: "MXN", BR: "BRL", AR: "ARS", ZA: "ZAR", NG: "NGN", EG: "EGP",
+          TR: "TRY", RU: "RUB", PL: "PLN", SE: "SEK", NO: "NOK", DK: "DKK", CH: "CHF"
+        };
+        return map[region] || "USD";
+      }
+
+      function convertUsdPrice(usd, currency) {
+        const rates = {
+          USD: 1, EUR: 0.92, GBP: 0.79, INR: 83.5, PKR: 278, BDT: 117, AED: 3.67, SAR: 3.75, QAR: 3.64,
+          JPY: 157, KRW: 1360, CNY: 7.2, HKD: 7.8, SGD: 1.35, MYR: 4.7, THB: 36.5, IDR: 16200, PHP: 57,
+          AUD: 1.53, NZD: 1.67, CAD: 1.37, MXN: 17.1, BRL: 5.4, ARS: 930, ZAR: 18.5, NGN: 1500, EGP: 48,
+          TRY: 32.5, RUB: 92, PLN: 3.95, SEK: 10.4, NOK: 10.6, DKK: 6.85, CHF: 0.9, KWD: 0.31, BHD: 0.38
+        };
+        return (rates[currency] || 1) * usd;
+      }
+
+      function formatMoney(amount, currency, locale) {
+        try {
+          return new Intl.NumberFormat(locale, { style: "currency", currency: currency, maximumFractionDigits: 2 }).format(amount);
+        } catch (error) {
+          return currency + " " + amount.toFixed(2);
+        }
+      }
+
+      function getPremiumPriceText() {
+        const locale = navigator.language || "en-US";
+        const region = getRegionFromLocale(locale);
+        const currency = getCurrencyFromRegion(region);
+        return formatMoney(convertUsdPrice(3, currency), currency, locale);
+      }
+
+      function openPaywall(message) {
+        paywallMessage.textContent = message || "Upgrade to access this feature.";
+        paywallPrice.textContent = getPremiumPriceText() + " one-time";
+        payNowBtn.textContent = "Pay " + getPremiumPriceText();
+        paywallOverlay.classList.add("active");
+        paywallOverlay.setAttribute("aria-hidden", "false");
+      }
+
+      function closePaywall() {
+        paywallOverlay.classList.remove("active");
+        paywallOverlay.setAttribute("aria-hidden", "true");
+      }
+
+      function normalizeSubject(s) {
+        return String(s || "").trim();
+      }
+
+      function hashString(text) {
+        let hash = 0;
+        for (let i = 0; i < text.length; i += 1) {
+          hash = (hash << 5) - hash + text.charCodeAt(i);
+          hash |= 0;
+        }
+        return Math.abs(hash);
+      }
+
+      function getSubjectColor(subject) {
+        return PALETTE[hashString(subject) % PALETTE.length];
+      }
+
+      function saveSetup() {
+        localStorage.setItem(STORAGE.subjects, JSON.stringify(state.subjects));
+        localStorage.setItem(STORAGE.dailyHours, String(state.dailyHours || ""));
+        localStorage.setItem(STORAGE.breakMinutes, String(state.breakMinutes || 15));
+      }
+
+      function saveConfidence() {
+        localStorage.setItem(STORAGE.confidence, JSON.stringify(state.confidence));
+      }
+
+      function saveSchedule() {
+        localStorage.setItem(STORAGE.schedule, JSON.stringify(state.schedule));
+      }
+
+      function saveLockedDays() {
+        localStorage.setItem(STORAGE.lockedDays, JSON.stringify(state.lockedDays));
+      }
+
+      function loadState() {
+        try {
+          const savedSubjects = JSON.parse(localStorage.getItem(STORAGE.subjects) || "[]");
+          const savedConfidence = JSON.parse(localStorage.getItem(STORAGE.confidence) || "{}");
+          const savedSchedule = JSON.parse(localStorage.getItem(STORAGE.schedule) || "null");
+          const savedCheckin = JSON.parse(localStorage.getItem(STORAGE.checkin) || "null");
+          const savedHours = localStorage.getItem(STORAGE.dailyHours) || "";
+          const savedBreakMinutes = Number(localStorage.getItem(STORAGE.breakMinutes) || "15");
+          const savedLockedDays = JSON.parse(localStorage.getItem(STORAGE.lockedDays) || "{}");
+
+          state.subjects = Array.isArray(savedSubjects) ? savedSubjects : [];
+          state.confidence = savedConfidence && typeof savedConfidence === "object" ? savedConfidence : {};
+          state.schedule = savedSchedule && typeof savedSchedule === "object" ? savedSchedule : null;
+          state.dailyHours = savedHours;
+          state.breakMinutes = clamp(savedBreakMinutes || 15, 0, 60);
+          state.premiumUnlocked = localStorage.getItem(STORAGE.premiumUnlocked) === "1";
+          state.lockedDays = savedLockedDays && typeof savedLockedDays === "object" ? savedLockedDays : {};
+          if (savedCheckin && typeof savedCheckin === "object") {
+            state.checkin = {
+              completion: clamp(Number(savedCheckin.completion) || 70, 0, 100),
+              energy: clamp(Number(savedCheckin.energy) || 3, 1, 5),
+              hoursOverride: savedCheckin.hoursOverride || "",
+              focusSubject: savedCheckin.focusSubject || ""
+            };
+          }
+        } catch (error) {
+          console.error("Failed to load local data:", error);
+        }
+      }
+
+      function saveCheckinState() {
+        localStorage.setItem(STORAGE.checkin, JSON.stringify(state.checkin));
+      }
+
+      function makeSubjectRow(subject, examDate, confidence) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "row";
+        wrapper.innerHTML = [
+          '<input type="text" placeholder="Subject (e.g. Biology)" class="subject-name" />',
+          '<input type="date" class="subject-exam-date" />',
+          '<select class="subject-confidence"></select>',
+          '<button type="button" class="danger remove-subject">Remove</button>'
+        ].join("");
+        wrapper.querySelector(".subject-name").value = subject || "";
+        wrapper.querySelector(".subject-exam-date").value = examDate || "";
+        const confidenceSelect = wrapper.querySelector(".subject-confidence");
+        confidenceSelect.innerHTML = Array.from({ length: 10 }, function (_, idx) {
+          const value = idx + 1;
+          return '<option value="' + value + '">' + value + "</option>";
+        }).join("");
+        confidenceSelect.value = String(clamp(Number(confidence) || 5, 1, 10));
+        wrapper.querySelector(".remove-subject").addEventListener("click", function () {
+          wrapper.remove();
+        });
+        return wrapper;
+      }
+
+      function renderSetup() {
+        subjectsContainer.innerHTML = "";
+        const source = state.subjects.length ? state.subjects : [{ subject: "", examDate: "" }];
+        source.forEach(function (item) {
+          subjectsContainer.appendChild(
+            makeSubjectRow(item.subject, item.examDate, state.confidence[item.subject] || 5)
+          );
+        });
+        dailyHoursInput.value = state.dailyHours || "";
+        breakMinutesInput.value = String(state.breakMinutes || 15);
+        emptySetupHint.style.display = state.subjects.length ? "none" : "block";
+      }
+
+      function collectSetup() {
+        const rows = Array.from(subjectsContainer.querySelectorAll(".row"));
+        const subjects = rows.map(function (row) {
+          const subject = normalizeSubject(row.querySelector(".subject-name").value);
+          const examDate = row.querySelector(".subject-exam-date").value;
+          const confidence = Number(row.querySelector(".subject-confidence").value);
+          return { subject: subject, examDate: examDate, confidence: confidence };
+        }).filter(function (item) {
+          return item.subject || item.examDate;
+        });
+
+        const hours = Number(dailyHoursInput.value);
+        const breakMinutes = Number(breakMinutesInput.value);
+        if (!subjects.length) {
+          throw new Error("Add at least one subject.");
+        }
+        for (const item of subjects) {
+          if (!item.subject || !item.examDate) {
+            throw new Error("Each subject requires both a name and exam date.");
+          }
+        }
+        if (!Number.isFinite(hours) || hours <= 0) {
+          throw new Error("Daily study hours must be a positive number.");
+        }
+        if (!Number.isFinite(breakMinutes) || breakMinutes < 0 || breakMinutes > 60) {
+          throw new Error("Break duration must be between 0 and 60 minutes.");
+        }
+
+        state.subjects = subjects.map(function (item) {
+          return { subject: item.subject, examDate: item.examDate };
+        });
+        state.dailyHours = String(hours);
+        state.breakMinutes = clamp(Math.round(breakMinutes), 0, 60);
+
+        const nextConfidence = {};
+        subjects.forEach(function (item) {
+          nextConfidence[item.subject] = clamp(Number(item.confidence) || 5, 1, 10);
+        });
+        state.confidence = nextConfidence;
+
+        saveSetup();
+        saveConfidence();
+      }
+
+      function renderSchedule() {
+        const schedule = state.schedule;
+        if (!schedule) {
+          weekSummary.textContent = "No schedule generated yet.";
+          scheduleStats.innerHTML = "";
+          daysContainer.innerHTML = "";
+          summaryTableBody.innerHTML = "";
+          return;
+        }
+
+        weekSummary.textContent = schedule.weekSummary || "Study plan until final exam";
+        const totalDays = Array.isArray(schedule.days) ? schedule.days.length : 0;
+        const totalSessions = (schedule.days || []).reduce(function (count, day) {
+          return count + (Array.isArray(day.sessions) ? day.sessions.length : 0);
+        }, 0);
+        const totalMinutes = (schedule.days || []).reduce(function (sum, day) {
+          return sum + (day.sessions || []).reduce(function (inner, session) {
+            return inner + Number(session.duration || 0);
+          }, 0);
+        }, 0);
+        const examDates = state.subjects.map(function (s) {
+          return s.examDate;
+        }).filter(Boolean).sort();
+
+        scheduleStats.innerHTML = [
+          '<div class="stat"><div class="k">Plan range</div><div class="v">' + (totalDays ? totalDays + " days" : "-") + "</div></div>",
+          '<div class="stat"><div class="k">Total sessions</div><div class="v">' + totalSessions + "</div></div>",
+          '<div class="stat"><div class="k">Total study time</div><div class="v">' + Math.round(totalMinutes / 60) + " hrs</div></div>",
+          '<div class="stat"><div class="k">Final exam</div><div class="v">' + escapeHtml(examDates.length ? examDates[examDates.length - 1] : "-") + "</div></div>"
+        ].join("");
+
+        function renderDayCard(day) {
+          const dayEl = document.createElement("div");
+          dayEl.className = "day";
+          const sessionCount = Array.isArray(day.sessions) ? day.sessions.length : 0;
+          const minutes = (day.sessions || []).reduce(function (sum, session) {
+            return sum + Number(session.duration || 0);
+          }, 0);
+          const locked = !!state.lockedDays[day.date];
+          dayEl.innerHTML = [
+            '<div class="day-head">',
+            "  <strong>" + (day.dayName || "Day") + "</strong>",
+            '  <div class="day-tools">',
+            "    <span>" + (day.date || "") + " · " + sessionCount + " sessions · " + Math.round(minutes / 60) + "h</span>",
+            '    <button type="button" class="lock-btn ' + (locked ? "locked" : "") + '" data-date="' + escapeHtml(day.date || "") + '">' + (locked ? "Locked" : "Lock day") + "</button>",
+            "  </div>",
+            "</div>",
+            '<div class="cards"></div>'
+          ].join("\n");
+
+          const cards = dayEl.querySelector(".cards");
+          if (!sessionCount) {
+            const empty = document.createElement("p");
+            empty.textContent = "No sessions";
+            empty.style.color = "var(--muted)";
+            cards.appendChild(empty);
+          } else {
+            day.sessions.forEach(function (session) {
+              const card = document.createElement("div");
+              card.className = "card";
+              const color = getSubjectColor(session.subject || "General");
+              card.style.boxShadow = "inset 0 0 0 999px " + color + "40";
+              card.innerHTML = [
+                '<div class="subject">' + escapeHtml(session.subject || "Subject") + "</div>",
+                '<div class="topic">' + escapeHtml(session.topic || "Topic") + "</div>",
+                '<div class="meta">Start: ' + escapeHtml(session.startTime || "--:--") + "</div>",
+                '<div class="meta">Duration: ' + escapeHtml(String(session.duration || 0)) + " min</div>"
+              ].join("");
+              cards.appendChild(card);
+            });
+          }
+          return dayEl;
+        }
+
+        function makeGroup(title, list, openByDefault) {
+          const details = document.createElement("details");
+          details.className = "day-group";
+          details.open = !!openByDefault;
+          details.innerHTML = "<summary>" + title + " (" + list.length + ")</summary>";
+          list.forEach(function (day) {
+            details.appendChild(renderDayCard(day));
+          });
+          return details;
+        }
+
+        const allDays = schedule.days || [];
+        const todayList = allDays.slice(0, 1);
+        const tomorrowList = allDays.slice(1, 2);
+        const futureList = allDays.slice(2);
+
+        daysContainer.innerHTML = "";
+        if (todayList.length) {
+          daysContainer.appendChild(makeGroup("Today", todayList, true));
+        }
+        if (tomorrowList.length) {
+          daysContainer.appendChild(makeGroup("Tomorrow", tomorrowList, false));
+        }
+        if (futureList.length) {
+          daysContainer.appendChild(makeGroup("Future", futureList, false));
+        }
+
+        daysContainer.querySelectorAll(".lock-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const date = btn.getAttribute("data-date");
+            const day = allDays.find(function (d) { return d.date === date; });
+            if (!day) return;
+            if (state.lockedDays[date]) {
+              delete state.lockedDays[date];
+            } else {
+              state.lockedDays[date] = day;
+            }
+            saveLockedDays();
+            renderSchedule();
+          });
+        });
+
+        summaryTableBody.innerHTML = "";
+        (schedule.days || []).forEach(function (day) {
+          const sessions = Array.isArray(day.sessions) ? day.sessions : [];
+          const subjectCounts = {};
+          sessions.forEach(function (session) {
+            const key = session.subject || "General";
+            subjectCounts[key] = (subjectCounts[key] || 0) + 1;
+          });
+          const subjectEntries = Object.keys(subjectCounts);
+          const chips = subjectEntries.length
+            ? subjectEntries.map(function (subject) {
+              const color = getSubjectColor(subject);
+              return '<span class="subject-chip"><span class="subject-dot" aria-hidden="true" style="background:' + color + '"></span>' +
+                escapeHtml(subject) + " (" + subjectCounts[subject] + ")</span>";
+            }).join("")
+            : '<span style="color:var(--muted);">-</span>';
+
+          const row = document.createElement("tr");
+          row.innerHTML = [
+            "<td>" + escapeHtml(day.date || "-") + "</td>",
+            "<td>" + escapeHtml(day.dayName || "-") + "</td>",
+            "<td>" + chips + "</td>",
+            "<td>" + sessions.length + "</td>"
+          ].join("");
+          summaryTableBody.appendChild(row);
+        });
+      }
+
+      function renderCheckin() {
+        confidenceContainer.innerHTML = "";
+        focusSubjectInput.innerHTML = '<option value="">No extra focus</option>';
+        state.subjects.forEach(function (item) {
+          const row = document.createElement("div");
+          row.className = "confidence-row";
+          const color = getSubjectColor(item.subject);
+          const options = Array.from({ length: 10 }, function (_, idx) {
+            const value = idx + 1;
+            return '  <option value="' + value + '">' + value + "</option>";
+          }).join("");
+          row.innerHTML = [
+            '<div><span class="subject-dot" aria-hidden="true" style="background:' + color + '"></span><span class="subject">' + escapeHtml(item.subject) + "</span></div>",
+            '<select class="confidence-select">',
+            options,
+            "</select>"
+          ].join("");
+          const select = row.querySelector(".confidence-select");
+          select.value = String(clamp(Number(state.confidence[item.subject]) || 5, 1, 10));
+          select.addEventListener("change", function () {
+            state.confidence[item.subject] = Number(select.value);
+            saveConfidence();
+          });
+          confidenceContainer.appendChild(row);
+
+          const opt = document.createElement("option");
+          opt.value = item.subject;
+          opt.textContent = item.subject;
+          focusSubjectInput.appendChild(opt);
+        });
+
+        completionInput.value = String(clamp(Number(state.checkin.completion) || 70, 0, 100));
+        energyInput.value = String(clamp(Number(state.checkin.energy) || 3, 1, 5));
+        extraHoursInput.value = state.checkin.hoursOverride || "";
+        focusSubjectInput.value = state.checkin.focusSubject || "";
+        const baseHours = Number(state.dailyHours || 0);
+        const effectiveHours = Number(state.checkin.hoursOverride) || baseHours;
+        checkinInsight.textContent = "Next plan will use about " + effectiveHours + " hrs/day and prioritize lower confidence subjects.";
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function validateSchedule(data) {
+        if (!data || typeof data !== "object" || !Array.isArray(data.days)) {
+          throw new Error("Schedule JSON format is invalid.");
+        }
+        data.days.forEach(function (day) {
+          if (!day || typeof day !== "object" || !Array.isArray(day.sessions)) {
+            throw new Error("Each day must include a sessions array.");
+          }
+          day.sessions.forEach(function (s) {
+            if (typeof s.duration !== "number") {
+              s.duration = Number(s.duration) || 60;
+            }
+          });
+        });
+        return data;
+      }
+
+      function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return year + "-" + month + "-" + day;
+      }
+
+      function addDays(base, days) {
+        const date = new Date(base.getTime());
+        date.setDate(date.getDate() + days);
+        return date;
+      }
+
+      function getDaysUntil(dateString) {
+        const now = new Date();
+        const exam = new Date(dateString + "T00:00:00");
+        const ms = exam.getTime() - now.getTime();
+        return Math.max(0, Math.ceil(ms / (1000 * 60 * 60 * 24)));
+      }
+
+      function pickTopic(subject, index) {
+        const baseTopics = [
+          "Concept review",
+          "Past-paper questions",
+          "Weak areas drill",
+          "Timed practice",
+          "Revision recap",
+          "Flashcards and recall",
+          "Error log review"
+        ];
+        return baseTopics[index % baseTopics.length] + " - " + subject;
+      }
+
+      function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+      }
+
+      function parseDateOnly(value) {
+        return new Date(value + "T00:00:00");
+      }
+
+      function maxDate(dates) {
+        return dates.reduce(function (currentMax, date) {
+          return date.getTime() > currentMax.getTime() ? date : currentMax;
+        });
+      }
+
+      function allocateByLargestRemainder(total, items, valueGetter) {
+        const raw = items.map(function (item) {
+          return valueGetter(item);
+        });
+        const rawTotal = raw.reduce(function (sum, value) {
+          return sum + value;
+        }, 0);
+        if (rawTotal <= 0) {
+          return items.map(function () { return 0; });
+        }
+
+        const scaled = raw.map(function (value) {
+          return (value / rawTotal) * total;
+        });
+        const base = scaled.map(function (value) {
+          return Math.floor(value);
+        });
+        let assigned = base.reduce(function (sum, value) {
+          return sum + value;
+        }, 0);
+
+        const order = scaled.map(function (value, idx) {
+          return { idx: idx, frac: value - Math.floor(value) };
+        }).sort(function (a, b) {
+          return b.frac - a.frac;
+        });
+
+        let i = 0;
+        while (assigned < total && order.length) {
+          base[order[i % order.length].idx] += 1;
+          assigned += 1;
+          i += 1;
+        }
+
+        return base;
+      }
+
+      function getStartTimeForSlot(slotIndex, startHour, breakMinutes) {
+        const cycle = 60 + breakMinutes;
+        const totalMins = (startHour * 60) + (slotIndex * cycle);
+        const hour = Math.floor(totalMins / 60);
+        const minute = totalMins % 60;
+        return String(hour).padStart(2, "0") + ":" + String(minute).padStart(2, "0");
+      }
+
+      function generateLocalScheduleData() {
+        const today = new Date();
+        const startDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const completionFactor = clamp(Number(state.checkin.completion || 70), 0, 100) / 100;
+        const energyFactor = clamp(Number(state.checkin.energy || 3), 1, 5);
+        const baseHours = Number(state.checkin.hoursOverride) || Number(state.dailyHours);
+        const adaptiveHourMultiplier = clamp((0.85 + (energyFactor - 3) * 0.08) + (completionFactor - 0.7) * 0.25, 0.65, 1.25);
+        const dailyMinutes = Math.max(60, Math.round(baseHours * adaptiveHourMultiplier * 60));
+        const examDateList = state.subjects.map(function (item) {
+          return parseDateOnly(item.examDate);
+        });
+        const finalExamDate = maxDate(examDateList);
+        const totalDaySpan = Math.max(
+          1,
+          Math.ceil((finalExamDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1
+        );
+        const enableRestDays = totalDaySpan > 6;
+
+        const weighted = state.subjects.map(function (item) {
+          const confidence = Number(state.confidence[item.subject] || 5);
+          const daysUntil = getDaysUntil(item.examDate);
+          const examWeight = 1 / (daysUntil + 1);
+          const confidenceWeight = (11 - clamp(confidence, 1, 10)) / 10;
+          const focusBoost = state.checkin.focusSubject && state.checkin.focusSubject === item.subject ? 0.2 : 0;
+          const totalWeight = examWeight * 0.55 + confidenceWeight * 0.45 + focusBoost;
+          return {
+            subject: item.subject,
+            examDate: item.examDate,
+            confidence: confidence,
+            weight: totalWeight
+          };
+        }).sort(function (a, b) {
+          return b.weight - a.weight;
+        });
+
+        if (!weighted.length) {
+          throw new Error("No subjects available to generate a schedule.");
+        }
+
+        const sessionsPerDay = Math.max(1, Math.floor(dailyMinutes / 60));
+        const totalSessionSlots = totalDaySpan * sessionsPerDay;
+        const quotaList = allocateByLargestRemainder(totalSessionSlots, weighted, function (item) {
+          return item.weight;
+        });
+        const remainingBySubject = {};
+        weighted.forEach(function (item, idx) {
+          remainingBySubject[item.subject] = quotaList[idx];
+        });
+
+        const days = [];
+        let previousDaySubjects = [];
+        for (let dayIndex = 0; dayIndex < totalDaySpan; dayIndex += 1) {
+          const date = addDays(startDate, dayIndex);
+          const dateLabel = formatDate(date);
+          const dayName = date.toLocaleDateString("en-US", { weekday: "long" });
+          const lockedDay = state.lockedDays[dateLabel];
+          if (lockedDay && Array.isArray(lockedDay.sessions)) {
+            days.push(lockedDay);
+            continue;
+          }
+
+          if (enableRestDays && (dayIndex + 1) % 7 === 0) {
+            days.push({
+              date: dateLabel,
+              dayName: dayName,
+              sessions: [{
+                subject: "Rest & Catch-up",
+                topic: "Light review, unfinished tasks, and recovery",
+                duration: 45,
+                startTime: "10:00"
+              }]
+            });
+            continue;
+          }
+
+          const rankedForDay = weighted.slice().sort(function (a, b) {
+            const aRemaining = remainingBySubject[a.subject] || 0;
+            const bRemaining = remainingBySubject[b.subject] || 0;
+            const aExamUrgency = 1 / (Math.max(0, getDaysUntil(a.examDate) - dayIndex) + 1);
+            const bExamUrgency = 1 / (Math.max(0, getDaysUntil(b.examDate) - dayIndex) + 1);
+            const aRepeatPenalty = previousDaySubjects.includes(a.subject) ? 0.08 : 0;
+            const bRepeatPenalty = previousDaySubjects.includes(b.subject) ? 0.08 : 0;
+            const aScore = aRemaining * 0.65 + aExamUrgency * 0.35 - aRepeatPenalty;
+            const bScore = bRemaining * 0.65 + bExamUrgency * 0.35 - bRepeatPenalty;
+            return bScore - aScore;
+          });
+
+          const subjectsForDay = rankedForDay
+            .filter(function (item) { return (remainingBySubject[item.subject] || 0) > 0; })
+            .slice(0, Math.min(2, weighted.length));
+
+          // If quota is exhausted for all, continue with urgency-based rotation.
+          if (!subjectsForDay.length) {
+            subjectsForDay.push.apply(subjectsForDay, rankedForDay.slice(0, Math.min(2, rankedForDay.length)));
+          }
+
+          const sessions = [];
+          let remaining = dailyMinutes;
+          let slot = 0;
+          const daySubjectCount = {};
+
+          while (remaining >= 45) {
+            const current = subjectsForDay[slot % subjectsForDay.length];
+            const preferred = slot % 2 === 0 ? 90 : 60;
+            const duration = clamp(preferred, 45, Math.min(90, remaining));
+            const startTime = getStartTimeForSlot(slot, 9, state.breakMinutes || 15);
+
+            sessions.push({
+              subject: current.subject,
+              topic: pickTopic(current.subject, dayIndex + slot),
+              duration: duration,
+              startTime: startTime
+            });
+
+            daySubjectCount[current.subject] = (daySubjectCount[current.subject] || 0) + 1;
+            if (remainingBySubject[current.subject] > 0) {
+              remainingBySubject[current.subject] -= 1;
+            }
+            remaining -= duration;
+            slot += 1;
+            if (slot > 8) {
+              break;
+            }
+          }
+
+          previousDaySubjects = Object.keys(daySubjectCount);
+
+          days.push({
+            date: dateLabel,
+            dayName: dayName,
+            sessions: sessions
+          });
+        }
+
+        return {
+          weekSummary: "Plan generated from today until your final exam date. Sooner exams and lower-confidence subjects are prioritized.",
+          days: days
+        };
+      }
+
+      function buildBackupPayload() {
+        return {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          state: {
+            subjects: state.subjects,
+            confidence: state.confidence,
+            dailyHours: state.dailyHours,
+            breakMinutes: state.breakMinutes,
+            schedule: state.schedule,
+            checkin: state.checkin,
+            lockedDays: state.lockedDays,
+            premiumUnlocked: state.premiumUnlocked
+          }
+        };
+      }
+
+      function applyImportedPayload(payload) {
+        if (!payload || typeof payload !== "object" || !payload.state) {
+          throw new Error("Invalid backup format.");
+        }
+        const imported = payload.state;
+        state.subjects = Array.isArray(imported.subjects) ? imported.subjects : [];
+        state.confidence = imported.confidence && typeof imported.confidence === "object" ? imported.confidence : {};
+        state.dailyHours = String(imported.dailyHours || "");
+        state.breakMinutes = clamp(Number(imported.breakMinutes) || 15, 0, 60);
+        state.schedule = imported.schedule && typeof imported.schedule === "object" ? imported.schedule : null;
+        state.checkin = imported.checkin && typeof imported.checkin === "object" ? imported.checkin : state.checkin;
+        state.lockedDays = imported.lockedDays && typeof imported.lockedDays === "object" ? imported.lockedDays : {};
+        state.premiumUnlocked = !!imported.premiumUnlocked;
+
+        saveSetup();
+        saveConfidence();
+        saveCheckinState();
+        saveSchedule();
+        saveLockedDays();
+        localStorage.setItem(STORAGE.premiumUnlocked, state.premiumUnlocked ? "1" : "0");
+      }
+
+      function setViewMode(mode) {
+        const isMobile = mode === "mobile";
+        document.body.classList.toggle("layout-mobile", isMobile);
+        desktopViewBtn.classList.toggle("active", !isMobile);
+        mobileViewBtn.classList.toggle("active", isMobile);
+        localStorage.setItem("studyPlanner.viewMode", mode);
+      }
+
+      async function generateSchedule() {
+        await Promise.resolve();
+        const schedule = validateSchedule(generateLocalScheduleData());
+        state.schedule = schedule;
+        saveSchedule();
+        renderSchedule();
+      }
+
+      function setLoading(target, message) {
+        target.textContent = message || "";
+      }
+
+      addSubjectBtn.addEventListener("click", function () {
+        subjectsContainer.appendChild(makeSubjectRow("", "", 5));
+        emptySetupHint.style.display = "none";
+      });
+
+      exampleSubjectsBtn.addEventListener("click", function () {
+        state.subjects = [
+          { subject: "Mathematics", examDate: formatDate(addDays(new Date(), 10)) },
+          { subject: "Physics", examDate: formatDate(addDays(new Date(), 14)) },
+          { subject: "History", examDate: formatDate(addDays(new Date(), 20)) }
+        ];
+        state.confidence = { Mathematics: 4, Physics: 6, History: 7 };
+        renderSetup();
+      });
+
+      downloadJsonBtn.addEventListener("click", function () {
+        const blob = new Blob([JSON.stringify(buildBackupPayload(), null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "study-planner-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      importJsonBtn.addEventListener("click", function () {
+        importJsonInput.click();
+      });
+
+      importJsonInput.addEventListener("change", function () {
+        const file = importJsonInput.files && importJsonInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            applyImportedPayload(parsed);
+            updatePremiumUi();
+            renderSetup();
+            renderSchedule();
+            setupError.textContent = "";
+          } catch (error) {
+            setupError.textContent = error.message || "Could not import backup JSON.";
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      generateBtn.addEventListener("click", async function () {
+        setupError.textContent = "";
+        setLoading(setupLoading, "");
+        try {
+          collectSetup();
+          setLoading(setupLoading, "Generating schedule...");
+          generateBtn.disabled = true;
+          await generateSchedule();
+          showScreen("schedule");
+        } catch (error) {
+          setupError.textContent = error.message || "Could not generate schedule.";
+        } finally {
+          setLoading(setupLoading, "");
+          generateBtn.disabled = false;
+        }
+      });
+
+      toCheckinBtn.addEventListener("click", function () {
+        renderCheckin();
+        showScreen("checkin");
+      });
+
+      backToSetupBtn.addEventListener("click", function () {
+        showScreen("setup");
+      });
+
+      backToScheduleBtn.addEventListener("click", function () {
+        showScreen("schedule");
+      });
+
+      openSummaryBtn.addEventListener("click", function () {
+        if (!state.premiumUnlocked) {
+          openPaywall("Summary Table is a Premium feature. Unlock it for " + getPremiumPriceText() + ".");
+          return;
+        }
+        showScreen("summary");
+      });
+
+      backFromSummaryBtn.addEventListener("click", function () {
+        showScreen("schedule");
+      });
+
+      regenerateBtn.addEventListener("click", async function () {
+        checkinError.textContent = "";
+        setLoading(checkinLoading, "");
+        try {
+          state.checkin.completion = clamp(Number(completionInput.value) || 70, 0, 100);
+          state.checkin.energy = clamp(Number(energyInput.value) || 3, 1, 5);
+          state.checkin.hoursOverride = extraHoursInput.value ? String(Number(extraHoursInput.value)) : "";
+          state.checkin.focusSubject = focusSubjectInput.value || "";
+          saveCheckinState();
+
+          const selects = Array.from(confidenceContainer.querySelectorAll(".confidence-select"));
+          selects.forEach(function (select, idx) {
+            const subject = state.subjects[idx].subject;
+            state.confidence[subject] = Number(select.value);
+          });
+          saveConfidence();
+
+          setLoading(checkinLoading, "Regenerating schedule...");
+          regenerateBtn.disabled = true;
+          await generateSchedule();
+          showScreen("schedule");
+        } catch (error) {
+          checkinError.textContent = error.message || "Could not regenerate schedule.";
+        } finally {
+          setLoading(checkinLoading, "");
+          regenerateBtn.disabled = false;
+        }
+      });
+
+      desktopViewBtn.addEventListener("click", function () {
+        setViewMode("desktop");
+      });
+
+      mobileViewBtn.addEventListener("click", function () {
+        setViewMode("mobile");
+      });
+
+      premiumBtnTop.addEventListener("click", function () {
+        if (!state.premiumUnlocked) {
+          openPaywall("Unlock Premium for " + getPremiumPriceText() + " to enable advanced summary tools.");
+        }
+      });
+
+      payNowBtn.addEventListener("click", function () {
+        state.premiumUnlocked = true;
+        localStorage.setItem(STORAGE.premiumUnlocked, "1");
+        updatePremiumUi();
+        paywallMessage.textContent = "Payment successful. Premium unlocked.";
+        setTimeout(function () {
+          closePaywall();
+        }, 600);
+      });
+
+      closePaywallBtn.addEventListener("click", function () {
+        closePaywall();
+      });
+
+      paywallOverlay.addEventListener("click", function (event) {
+        if (event.target === paywallOverlay) {
+          closePaywall();
+        }
+      });
+
+      loadState();
+      updatePremiumUi();
+      renderSetup();
+      renderSchedule();
+      setViewMode(localStorage.getItem("studyPlanner.viewMode") === "mobile" ? "mobile" : "desktop");
+      if (state.schedule) {
+        showScreen("schedule");
+      } else {
+        showScreen("setup");
+      }
+    })();
+  </script>
+</body>
+</html>
